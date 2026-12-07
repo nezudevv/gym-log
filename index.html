@@ -102,6 +102,22 @@
   .warmup { color: var(--muted); font-size: 14px; margin: -4px 0 12px; }
   a { color: var(--accent); }
   .seg.wide button { min-width: 0; padding: 10px 4px; }
+  .tabs.four { grid-template-columns: repeat(4, 1fr); }
+  .skin-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .skin-head h2 { margin: 0; font-size: 17px; }
+  .skin-head span { color: var(--muted); font-size: 14px; }
+  .check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .check:first-of-type { border-top: 0; }
+  .check input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
+  .check b { font-weight: 600; display: block; }
+  .check small { color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
+  .check input:checked + span b { text-decoration: line-through; color: var(--muted); }
+  .phase-note { color: var(--muted); font-size: 14px; margin: 8px 0 12px; }
+  details.card summary { font-weight: 650; cursor: pointer; padding: 2px 0; }
+  details.card[open] summary { margin-bottom: 8px; }
+  details.card ul, details.card ol { margin: 0; padding-left: 20px; }
+  details.card li { margin-bottom: 6px; }
+  details.card .help { margin: 8px 0 0; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -143,13 +159,14 @@
 
   <!-- Logging -->
   <section id="app" hidden>
-    <div class="tabs" role="tablist">
+    <div class="tabs four" role="tablist">
       <button type="button" role="tab" data-tab="workout">Workout</button>
       <button type="button" role="tab" data-tab="cardio">Cardio</button>
       <button type="button" role="tab" data-tab="meas">Measure</button>
+      <button type="button" role="tab" data-tab="skin">Skin</button>
     </div>
 
-    <div class="row">
+    <div class="row" id="dateRow">
       <label for="date">Date</label>
       <input id="date" type="date">
     </div>
@@ -188,6 +205,61 @@
       </div>
     </div>
 
+    <div id="tab-skin" hidden>
+      <div class="field-label" style="margin-bottom:6px">Skin care phase</div>
+      <div class="seg wide" id="skinPhase" style="--n:4" role="group" aria-label="Skin care phase">
+        <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+      </div>
+      <p class="phase-note" id="skinPhaseNote"></p>
+
+      <div class="card">
+        <div class="skin-head"><h2>Morning</h2><span id="amCount"></span></div>
+        <div id="skinAm"></div>
+      </div>
+      <div class="card">
+        <div class="skin-head"><h2>Night</h2><span id="pmCount"></span></div>
+        <div id="skinPm"></div>
+      </div>
+      <p class="help" style="text-align:center;margin:0 0 14px">Ticks are saved on this phone only and reset each morning.</p>
+
+      <details class="card">
+        <summary>Phases: adding products</summary>
+        <ol>
+          <li><b>Phase 1, weeks 1–4:</b> gentle cleanser, moisturizer, daily sunscreen. Exfoliating glove on the body only.</li>
+          <li><b>Phase 2, weeks 5–8:</b> add a hydrating toner, and an oil cleanser at night once wearing sunscreen or makeup daily.</li>
+          <li><b>Phase 3, month 3+:</b> optional essence. Gentle exfoliant (lactic acid or PHA) once a week at night, never on shaving days.</li>
+          <li><b>Phase 4, month 4+:</b> low-strength retinol 2 nights a week on non-exfoliating nights, slowly building to every other night.</li>
+        </ol>
+        <p class="help">One new product at a time, 1–2 weeks apart. Patch-test on the jawline for 3 days first. If skin stings, peels or stays red, go back to cleanser, moisturizer and sunscreen until it settles.</p>
+      </details>
+
+      <details class="card">
+        <summary>Shopping list</summary>
+        <ul>
+          <li><b>Sunscreen SPF 30+ (phase 1):</b> Beauty of Joseon Relief Sun: Rice + Probiotics</li>
+          <li><b>Hydrating toner (phase 2):</b> Round Lab 1025 Dokdo Toner, or Etude SoonJung pH 5.5 Relief Toner</li>
+          <li><b>Oil cleanser or balm (phase 2):</b> Banila Co Clean It Zero, or any fragrance-free cleansing oil</li>
+          <li><b>Essence, optional (phase 3):</b> COSRX Advanced Snail 96 Mucin Power Essence</li>
+          <li><b>Gentle exfoliant (phase 3):</b> a lactic acid 5% serum, or a PHA toner</li>
+          <li><b>Retinol (phase 4):</b> low strength (0.1–0.3%), such as CeraVe Resurfacing Retinol Serum</li>
+          <li><b>Already have:</b> CeraVe Hydrating Facial Cleanser, a light and a rich moisturizer</li>
+        </ul>
+      </details>
+
+      <details class="card">
+        <summary>Rules to remember</summary>
+        <ul>
+          <li>Sunscreen every morning, even on cloudy days. Reapply every 2 hours outside.</li>
+          <li>Lukewarm water, pat dry, never scrub the face.</li>
+          <li>Thinnest to thickest: toner → essence → moisturizer → sunscreen.</li>
+          <li>Moisturize even when skin feels oily.</li>
+          <li>Never sleep in makeup or sunscreen.</li>
+          <li>Give a product 4–6 weeks before judging it.</li>
+          <li>Apply everything down to the neck.</li>
+        </ul>
+      </details>
+    </div>
+
     <div id="energyWrap">
       <div class="section-title">Energy</div>
       <div class="seg wide" id="energy" style="--n:3" role="group" aria-label="Energy level">
@@ -195,8 +267,10 @@
       </div>
     </div>
 
-    <div class="section-title">Notes</div>
-    <textarea id="notes" placeholder="Optional"></textarea>
+    <div id="notesWrap">
+      <div class="section-title">Notes</div>
+      <textarea id="notes" placeholder="Optional"></textarea>
+    </div>
   </section>
 </main>
 
@@ -370,7 +444,11 @@ function showTab(t) {
   $("tab-workout").hidden = t !== "workout";
   $("tab-cardio").hidden = t !== "cardio";
   $("tab-meas").hidden = t !== "meas";
-  $("energyWrap").hidden = t === "meas";
+  $("tab-skin").hidden = t !== "skin";
+  $("energyWrap").hidden = t === "meas" || t === "skin";
+  $("dateRow").hidden = $("notesWrap").hidden = t === "skin";
+  $("bar").hidden = t === "skin" || $("app").hidden;
+  if (t === "skin") renderSkin();
   $("submit").textContent = { workout: "Save workout", cardio: "Save cardio", meas: "Save measurements" }[t];
   if (t === "meas") {
     const lm = store.get("lastMeas", null);
@@ -503,7 +581,7 @@ function showSetup(first) {
   $("tokenInput").placeholder = first ? "github_pat_…" : "Leave blank to keep the current token";
 }
 function showApp() {
-  $("setup").hidden = true; $("app").hidden = false; $("bar").hidden = false; $("settingsBtn").hidden = false;
+  $("setup").hidden = true; $("app").hidden = false; $("bar").hidden = state.tab === "skin"; $("settingsBtn").hidden = false;
 }
 $("settingsBtn").addEventListener("click", () => ($("setup").hidden ? showSetup(false) : showApp()));
 
@@ -548,6 +626,67 @@ $("exercises").addEventListener("click", e => {
 });
 $("dlgClose").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+// ---------- skin care ----------
+// Steps show from the phase they start in. Ticks live on this phone only and reset each day.
+const SKIN = {
+  am: [
+    ["Rinse or gentle cleanser", "Lukewarm water. Pat dry, don't rub.", 1],
+    ["Hydrating toner", "Pat in a few drops while skin is still damp.", 2],
+    ["Light moisturizer", "Face and neck.", 1],
+    ["Sunscreen SPF 30+", "Two finger-lengths for face and neck, every day.", 1],
+  ],
+  pm: [
+    ["Oil cleanser or balm", "Only if you wore sunscreen or makeup. Massage 30–60 sec, rinse.", 2],
+    ["Gentle cleanser", "About 30 sec with lukewarm water. Pat dry.", 1],
+    ["Hydrating toner", "Pat in a few drops.", 2],
+    ["Essence (optional)", "A thin layer before moisturizer.", 3],
+    ["Exfoliant, once a week", "Only on its night: not on shaving days, not on retinol nights.", 3],
+    ["Retinol, 2 nights a week", "Pea-sized amount. Skip on exfoliant nights.", 4],
+    ["Rich moisturizer", "Face and neck.", 1],
+  ],
+};
+const SKIN_NOTES = {
+  "1": "Weeks 1–4: the basics plus daily sunscreen.",
+  "2": "Weeks 5–8: hydrating toner, and an oil cleanser at night.",
+  "3": "Month 3+: optional essence and a weekly gentle exfoliant.",
+  "4": "Month 4+: low-strength retinol, 2 nights a week to start.",
+};
+state.skinPhase = String(store.get("skinPhase", "1"));
+
+function skinTicks() {
+  const s = store.get("skinDay", null);
+  return s && s.date === todayLocal() ? s : { date: todayLocal(), am: [], pm: [] };
+}
+function renderSkin() {
+  const ticks = skinTicks();
+  $("skinPhaseNote").textContent = SKIN_NOTES[state.skinPhase];
+  ["am", "pm"].forEach(when => {
+    const box = $(when === "am" ? "skinAm" : "skinPm");
+    box.innerHTML = "";
+    const shown = SKIN[when].map((s, i) => [i, ...s]).filter(s => s[3] <= Number(state.skinPhase));
+    shown.forEach(([i, title, note]) => {
+      const row = document.createElement("label");
+      row.className = "check";
+      row.innerHTML = `<input type="checkbox" data-when="${when}" data-i="${i}"><span><b></b><small></small></span>`;
+      row.querySelector("b").textContent = title;
+      row.querySelector("small").textContent = note;
+      row.querySelector("input").checked = ticks[when].includes(i);
+      box.append(row);
+    });
+    const done = shown.filter(([i]) => ticks[when].includes(i)).length;
+    $(when === "am" ? "amCount" : "pmCount").textContent = `${done}/${shown.length}`;
+  });
+}
+$("tab-skin").addEventListener("change", e => {
+  const c = e.target; if (!c.dataset.when) return;
+  const ticks = skinTicks(), list = ticks[c.dataset.when], i = Number(c.dataset.i);
+  ticks[c.dataset.when] = c.checked ? [...new Set([...list, i])] : list.filter(x => x !== i);
+  store.set("skinDay", ticks);
+  renderSkin();
+});
+seg("skinPhase", state.skinPhase, v => { state.skinPhase = v; store.set("skinPhase", v); renderSkin(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && state.tab === "skin") renderSkin(); });
 
 // ---------- start ----------
 const paintPhase = seg("phase", state.phase, v => { state.phase = v; store.set("phase", v); renderExercises(); });
