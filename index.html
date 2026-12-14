@@ -206,11 +206,7 @@
     </div>
 
     <div id="tab-skin" hidden>
-      <div class="field-label" style="margin-bottom:6px">Skin care phase</div>
-      <div class="seg wide" id="skinPhase" style="--n:3" role="group" aria-label="Skin care phase">
-        <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button>
-      </div>
-      <p class="phase-note" id="skinPhaseNote"></p>
+      <p class="phase-note" style="margin-top:0">Retinol Mon, Wed, Fri · BHA Sat · Rest Tue, Thu, Sun</p>
 
       <div class="card">
         <div class="skin-head"><h2>Morning</h2><span id="amCount"></span></div>
@@ -224,13 +220,13 @@
       <p class="help" style="text-align:center;margin:0 0 14px">Ticks are saved on this phone only and reset each morning.</p>
 
       <details class="card">
-        <summary>Weekly schedule and phases</summary>
-        <ol>
-          <li><b>Phase 1, weeks 1–4 (Dec 13 – Jan 9):</b> retinol serum Mon and Thu, BHA Sat. Daily sunscreen and SPF lip balm.</li>
-          <li><b>Phase 2, weeks 5–8 (Jan 10 – Feb 6):</b> retinol Mon, Wed and Fri, BHA Sat. Add hydrating toner, and cleansing balm on makeup or heavy-sunscreen days.</li>
-          <li><b>Phase 3, from Feb 7:</b> keep phase 2 nights, or BHA up to twice a week if skin is calm. Optional essence. Serum and BHA can go on the neck with a smaller amount.</li>
-        </ol>
-        <p class="help">Never retinol and BHA on the same night. Skip the BHA if you shaved that day, or use it only on nose and forehead. Patch-test new products on the jawline for 3 nights. Move up a phase only after 2 weeks with no stinging or lasting redness. If skin stings, peels or stays red, go back to cleanser, moisturizer and sunscreen until it settles.</p>
+        <summary>Weekly schedule</summary>
+        <ul>
+          <li><b>Retinol serum:</b> Monday, Wednesday, Friday</li>
+          <li><b>BHA:</b> Saturday</li>
+          <li><b>Rest (cleanser and cream only):</b> Tuesday, Thursday, Sunday</li>
+        </ul>
+        <p class="help">Never retinol and BHA on the same night. If you shaved on Saturday, use the BHA on nose and forehead only, or move it to Sunday. Patch-test new products on the jawline for 3 nights. If skin stings, peels or stays red, drop to retinol Mon and Thu only until it calms down.</p>
       </details>
 
       <details class="card">
@@ -238,7 +234,7 @@
         <ul>
           <li><b>Have:</b> CeraVe Hydrating Facial Cleanser, CeraVe Daily Moisturizing Lotion, CeraVe Moisturizing Cream, face sunscreen SPF 30+, CeraVe Resurfacing Retinol Serum, COSRX BHA Blackhead Power Liquid</li>
           <li><b>Now:</b> lip balm SPF 15–30 (Aquaphor SPF 30, or non-medicated Blistex); wig caps, wig shampoo and conditioner, wig stand</li>
-          <li><b>Phase 2:</b> Round Lab 1025 Dokdo Toner; Banila Co Clean It Zero Original cleansing balm</li>
+          <li><b>Next:</b> Round Lab 1025 Dokdo Toner; Banila Co Clean It Zero Original cleansing balm</li>
           <li><b>Optional:</b> COSRX Advanced Snail 96 Mucin Power Essence; Beauty of Joseon Relief Sun for long days outside</li>
         </ul>
       </details>
@@ -641,53 +637,43 @@ dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 // Steps show from the phase they start in. Ticks live on this phone only and reset each day.
 const SKIN = {
   am: [
-    ["Rinse or gentle cleanser", "Lukewarm water is enough; cleanser only if oily. Pat dry, don't rub.", 1],
-    ["Hydrating toner", "Pat in a few drops while skin is still damp.", 2],
-    ["Daily Moisturizing Lotion", "Face, neck and scalp.", 1],
-    ["Sunscreen SPF 30+", "Two finger-lengths for face and neck, every day; retinol and BHA make skin burn faster. Scalp and ears too whenever your head is uncovered outside.", 1],
-    ["Lip balm with SPF", "Reapply through the day.", 1],
+    ["Rinse or gentle cleanser", "Lukewarm water is enough; cleanser only if oily. Pat dry, don't rub."],
+    ["Hydrating toner", "Once you have it. Pat in a few drops while skin is still damp."],
+    ["Daily Moisturizing Lotion", "Face, neck and scalp."],
+    ["Sunscreen SPF 30+", "Two finger-lengths for face and neck, every day; retinol and BHA make skin burn faster. Scalp and ears too whenever your head is uncovered outside."],
+    ["Lip balm with SPF", "Reapply through the day."],
   ],
   pm: [
-    ["Cleansing balm", "Only if you wore makeup or a lot of sunscreen. Massage 30–60 sec, rinse.", 2],
-    ["Gentle cleanser", "Face, plus scalp once the wig is off. About 30 sec, lukewarm water. Fine in the shower. Pat dry and wait 10–15 min until fully dry.", 1],
-    ["BHA Blackhead Power Liquid", "Fingers or cotton pad, all over or just nose, chin and forehead. Skip eyes. Wait 10–15 min.", 1, "bha"],
-    ["Hydrating toner", "Pat in a few drops.", 2],
-    ["Essence (optional)", "A thin layer before moisturizer.", 3],
-    ["Resurfacing Retinol Serum", "Pea-sized amount, face only (neck from phase 3). Skip eye corners, nose creases, mouth corners.", 1, "retinol"],
-    ["Moisturizing Cream", "Face, neck and scalp.", 1],
+    ["Cleansing balm", "Once you have it, and only if you wore makeup or a lot of sunscreen. Massage 30–60 sec, rinse."],
+    ["Gentle cleanser", "Face, plus scalp once the wig is off. About 30 sec, lukewarm water. Fine in the shower. Pat dry and wait 10–15 min until fully dry."],
+    ["BHA Blackhead Power Liquid", "Cotton pad or fingers, all over or just nose, chin and forehead. Skip eyes. Wait 10–15 min.", "bha"],
+    ["Hydrating toner", "Once you have it. Pat in a few drops."],
+    ["Resurfacing Retinol Serum", "Pea-sized amount for the face. Skip eye corners, nose creases, mouth corners.", "retinol"],
+    ["Moisturizing Cream", "Face, neck and scalp."],
   ],
 };
-const SKIN_NOTES = {
-  "1": "Weeks 1–4 (Dec 13 – Jan 9): retinol Mon + Thu, BHA Sat.",
-  "2": "Weeks 5–8 (Jan 10 – Feb 6): retinol Mon, Wed, Fri, BHA Sat. Add toner and cleansing balm.",
-  "3": "From Feb 7: retinol every other night, BHA Sat (up to twice a week if calm).",
-};
 // Which treatment each weekday night gets (0 = Sunday).
-const SKIN_NIGHTS = { "1": { retinol: [1, 4], bha: [6] }, "2": { retinol: [1, 3, 5], bha: [6] }, "3": { retinol: [1, 3, 5], bha: [6] } };
-state.skinPhase = String(store.get("skinPhase", "1"));
-if (!SKIN_NOTES[state.skinPhase]) state.skinPhase = "3";
+const SKIN_NIGHTS = { retinol: [1, 3, 5], bha: [6] };
 
 function tonightKind() {
-  const d = new Date().getDay(), n = SKIN_NIGHTS[state.skinPhase];
-  return n.retinol.includes(d) ? "retinol" : n.bha.includes(d) ? "bha" : "rest";
+  const d = new Date().getDay();
+  return SKIN_NIGHTS.retinol.includes(d) ? "retinol" : SKIN_NIGHTS.bha.includes(d) ? "bha" : "rest";
 }
 function skinTicks() {
-  const s = store.get("skinDay2", null);
+  const s = store.get("skinDay3", null);
   return s && s.date === todayLocal() ? s : { date: todayLocal(), am: [], pm: [] };
 }
 function renderSkin() {
   const ticks = skinTicks(), kind = tonightKind();
-  $("skinPhaseNote").textContent = SKIN_NOTES[state.skinPhase];
   $("tonight").textContent = {
     retinol: "Tonight: retinol night.",
-    bha: "Tonight: BHA night. Skip it if you shaved today, or use it only on nose and forehead.",
-    rest: "Tonight: rest night. Cleanser and cream only.",
+    bha: "Tonight: BHA night. If you shaved today, use it only on nose and forehead, or move it to tomorrow.",
+    rest: "Tonight: rest night. No serum or BHA.",
   }[kind];
   ["am", "pm"].forEach(when => {
     const box = $(when === "am" ? "skinAm" : "skinPm");
     box.innerHTML = "";
-    const shown = SKIN[when].map((s, i) => [i, ...s])
-      .filter(s => s[3] <= Number(state.skinPhase) && (!s[4] || s[4] === kind));
+    const shown = SKIN[when].map((s, i) => [i, ...s]).filter(s => !s[3] || s[3] === kind);
     shown.forEach(([i, title, note]) => {
       const row = document.createElement("label");
       row.className = "check";
@@ -705,10 +691,9 @@ $("tab-skin").addEventListener("change", e => {
   const c = e.target; if (!c.dataset.when) return;
   const ticks = skinTicks(), list = ticks[c.dataset.when], i = Number(c.dataset.i);
   ticks[c.dataset.when] = c.checked ? [...new Set([...list, i])] : list.filter(x => x !== i);
-  store.set("skinDay2", ticks);
+  store.set("skinDay3", ticks);
   renderSkin();
 });
-seg("skinPhase", state.skinPhase, v => { state.skinPhase = v; store.set("skinPhase", v); renderSkin(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.tab === "skin") renderSkin(); });
 
 // ---------- start ----------
