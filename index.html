@@ -102,7 +102,16 @@
   .warmup { color: var(--muted); font-size: 14px; margin: -4px 0 12px; }
   a { color: var(--accent); }
   .seg.wide button { min-width: 0; padding: 10px 4px; }
-  .tabs.four { grid-template-columns: repeat(4, 1fr); }
+  .tabs.five { grid-template-columns: repeat(5, 1fr); }
+  .tabs.five button { padding: 10px 2px; font-size: 14px; }
+  .water { text-align: center; padding: 22px 16px; }
+  .water .num { font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .water .of { color: var(--muted); margin: 6px 0 18px; }
+  .water .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .water .row2 button { font: inherit; font-size: 30px; font-weight: 600; padding: 14px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .water .row2 button.plus { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .water .bar2 { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-bottom: 18px; }
+  .water .bar2 div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
   .skin-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
   .skin-head h2 { margin: 0; font-size: 17px; }
   .skin-head span { color: var(--muted); font-size: 14px; }
@@ -159,11 +168,12 @@
 
   <!-- Logging -->
   <section id="app" hidden>
-    <div class="tabs four" role="tablist">
+    <div class="tabs five" role="tablist">
       <button type="button" role="tab" data-tab="workout">Workout</button>
       <button type="button" role="tab" data-tab="cardio">Cardio</button>
       <button type="button" role="tab" data-tab="meas">Measure</button>
       <button type="button" role="tab" data-tab="skin">Skin</button>
+      <button type="button" role="tab" data-tab="water">Water</button>
     </div>
 
     <div class="row" id="dateRow">
@@ -203,6 +213,19 @@
         <div><div class="section-title">Waist</div><div class="unit-input"><input id="mWaist" type="text" inputmode="decimal" placeholder="0"><span data-unit="length"></span></div></div>
         <div><div class="section-title">Hips</div><div class="unit-input"><input id="mHips" type="text" inputmode="decimal" placeholder="0"><span data-unit="length"></span></div></div>
       </div>
+    </div>
+
+    <div id="tab-water" hidden>
+      <div class="card water">
+        <div class="num" id="waterNum">0</div>
+        <div class="of">glasses today · goal 8</div>
+        <div class="bar2"><div id="waterBar"></div></div>
+        <div class="row2">
+          <button type="button" id="waterMinus" aria-label="Remove a glass">−</button>
+          <button type="button" id="waterPlus" class="plus" aria-label="Add a glass">+</button>
+        </div>
+      </div>
+      <p class="help" style="text-align:center;margin:0 0 14px">Saved on this phone only. Resets at midnight.</p>
     </div>
 
     <div id="tab-skin" hidden>
@@ -459,6 +482,7 @@ function saveDraft() {
 }
 
 // ---------- tabs ----------
+const LOCAL_TABS = ["skin", "water"];
 function showTab(t) {
   state.tab = t; store.set("tab", t);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
@@ -466,10 +490,13 @@ function showTab(t) {
   $("tab-cardio").hidden = t !== "cardio";
   $("tab-meas").hidden = t !== "meas";
   $("tab-skin").hidden = t !== "skin";
-  $("energyWrap").hidden = t === "meas" || t === "skin";
-  $("dateRow").hidden = $("notesWrap").hidden = t === "skin";
-  $("bar").hidden = t === "skin" || $("app").hidden;
+  $("tab-water").hidden = t !== "water";
+  const local = LOCAL_TABS.includes(t);
+  $("energyWrap").hidden = t === "meas" || local;
+  $("dateRow").hidden = $("notesWrap").hidden = local;
+  $("bar").hidden = local || $("app").hidden;
   if (t === "skin") renderSkin();
+  if (t === "water") renderWater();
   $("submit").textContent = { workout: "Save workout", cardio: "Save cardio", meas: "Save measurements" }[t];
   if (t === "meas") {
     const lm = store.get("lastMeas", null);
@@ -602,7 +629,7 @@ function showSetup(first) {
   $("tokenInput").placeholder = first ? "github_pat_…" : "Leave blank to keep the current token";
 }
 function showApp() {
-  $("setup").hidden = true; $("app").hidden = false; $("bar").hidden = state.tab === "skin"; $("settingsBtn").hidden = false;
+  $("setup").hidden = true; $("app").hidden = false; $("bar").hidden = LOCAL_TABS.includes(state.tab); $("settingsBtn").hidden = false;
 }
 $("settingsBtn").addEventListener("click", () => ($("setup").hidden ? showSetup(false) : showApp()));
 
@@ -709,7 +736,30 @@ $("tab-skin").addEventListener("change", e => {
   store.set("skinDay3", ticks);
   renderSkin();
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && state.tab === "skin") renderSkin(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  if (state.tab === "skin") renderSkin();
+  if (state.tab === "water") renderWater();
+});
+
+// ---------- water ----------
+// Tabs kept on this phone only (nothing sent to GitHub).
+function waterToday() {
+  const w = store.get("water", null);
+  return w && w.date === todayLocal() ? w.n : 0;
+}
+function renderWater() {
+  const n = waterToday();
+  $("waterNum").textContent = n;
+  $("waterBar").style.width = Math.min(100, n / 8 * 100) + "%";
+  $("waterMinus").disabled = n === 0;
+}
+function addWater(d) {
+  store.set("water", { date: todayLocal(), n: Math.max(0, waterToday() + d) });
+  renderWater();
+}
+$("waterPlus").addEventListener("click", () => addWater(1));
+$("waterMinus").addEventListener("click", () => addWater(-1));
 
 // ---------- start ----------
 const paintPhase = seg("phase", state.phase, v => { state.phase = v; store.set("phase", v); renderExercises(); });
